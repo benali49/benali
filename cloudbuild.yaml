@@ -1,0 +1,40 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/mazdhaer-app'
+      - '.'
+    id: 'build-image'
+
+  # Push the Docker image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/mazdhaer-app'
+    id: 'push-image'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    args:
+      - 'run'
+      - '--filename=.'
+      - '--image=gcr.io/$PROJECT_ID/mazdhaer-app'
+      - '--location=$_REGION'
+      - '--config=cloudbuild.yaml'
+    id: 'deploy'
+
+# Substitutions for variables
+substitutions:
+  _REGION: 'europe-west1'
+  _SERVICE_NAME: 'mazdhaer-app'
+
+# Image to store
+images:
+  - 'gcr.io/$PROJECT_ID/mazdhaer-app'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: '3600s'
